@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlashFact - AI News with Video</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            padding: 20px;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.95;
+        }
+
+        .search-container {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            margin-bottom: 30px;
+        }
+
+        .search-form {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 18px 24px;
+            font-size: 18px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .search-input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .search-btn {
+            padding: 18px 40px;
+            font-size: 18px;
+            font-weight: 600;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .search-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .search-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .info-text {
+            color: #666;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .status-bar {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .status-bar.info {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            color: #1565c0;
+        }
+
+        .status-bar.success {
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            color: #2e7d32;
+        }
+
+        .status-bar.error {
+            background: linear-gradient(135deg, #ffebee 0%, #ffcdd2 100%);
+            color: #c62828;
+        }
+
+        .status-bar h3 {
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .article-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s;
+        }
+
+        .article-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .article-header {
+            padding: 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .article-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+
+        .article-meta {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            font-size: 0.85rem;
+        }
+
+        .badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(10px);
+            font-weight: 500;
+        }
+
+        .article-body {
+            padding: 25px;
+        }
+
+        .article-summary {
+            color: #444;
+            line-height: 1.7;
+            margin-bottom: 20px;
+            font-size: 15px;
+        }
+
+        .video-container {
+            margin-top: 20px;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #000;
+        }
+
+        .video-player {
+            width: 100%;
+            display: block;
+        }
+
+        .video-loading {
+            text-align: center;
+            padding: 40px 20px;
+            background: linear-gradient(135deg, #fff3cd 0%, #ffe69c 100%);
+            border-radius: 12px;
+            color: #856404;
+        }
+
+        .video-loading .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(133, 100, 4, 0.1);
+            border-top-color: #856404;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .video-loading p {
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 80px 40px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .empty-state-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+        }
+
+        .empty-state h3 {
+            font-size: 1.8rem;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            color: #666;
+            font-size: 16px;
+        }
+
+        @media (max-width: 768px) {
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .search-form {
+                flex-direction: column;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><b> FlashFact AI News</b></h1>
+            <p>Search for news articles and watch AI-generated videos</p>
+        </div>
+
+        <div class="search-container">
+            <form class="search-form" onsubmit="handleSearch(event)">
+                <input 
+                    type="text" 
+                    class="search-input" 
+                    id="searchInput" 
+                    placeholder="Search for news (e.g., technology, climate change, sports)..."
+                    required
+                />
+                <button type="submit" class="search-btn" id="searchBtn">
+                    🔍 Search
+                </button>
+            </form>
+            <p class="info-text">Videos will be automatically generated for your search results</p>
+        </div>
+
+        <div id="statusBar"></div>
+        <div id="results" class="results-grid"></div>
+    </div>
+
+    <script>
+        const API_BASE = window.location.origin;
+        let pollInterval = null;
+
+        async function handleSearch(event) {
+            event.preventDefault();
+
+            const query = document.getElementById('searchInput').value.trim();
+            const searchBtn = document.getElementById('searchBtn');
+            const statusBar = document.getElementById('statusBar');
+            const resultsDiv = document.getElementById('results');
+
+            // Clear previous results
+            resultsDiv.innerHTML = '';
+            clearInterval(pollInterval);
+
+            // Show loading
+            searchBtn.disabled = true;
+            searchBtn.textContent = '⏳ Searching...';
+            
+            statusBar.className = 'status-bar info';
+            statusBar.innerHTML = '<h3>🔍 Searching for articles...</h3><p>Please wait while we fetch the results</p>';
+
+            try {
+                console.log('Searching for:', query);
+                console.log('API URL:', `${API_BASE}/api/news/search?q=${encodeURIComponent(query)}`);
+                
+                const response = await fetch(`${API_BASE}/api/news/search?q=${encodeURIComponent(query)}`);
+                console.log('Response status:', response.status);
+                
+                if (!response.ok) {
+                    throw new Error('Search failed');
+                }
+
+                const data = await response.json();
+                console.log('Received data:', data);
+                const articles = data.data;
+                console.log('Number of articles:', articles.length);
+
+                if (articles.length === 0) {
+                    statusBar.style.display = 'none';
+                    resultsDiv.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-state-icon">🔍</div>
+                            <h3>No Results Found</h3>
+                            <p>Try searching for different keywords like "technology", "health", or "sports"</p>
+                        </div>
+                    `;
+                } else {
+                    statusBar.className = 'status-bar success';
+                    statusBar.innerHTML = `
+                        <h3>✅ Found ${articles.length} article${articles.length > 1 ? 's' : ''}</h3>
+                        <p>Videos are being generated in the background. This page will auto-update when ready.</p>
+                    `;
+
+                    displayArticles(articles);
+                    
+                    // Start polling for video updates
+                    startPolling(articles.map(a => a._id));
+                }
+
+            } catch (error) {
+                console.error('Search error:', error);
+                statusBar.className = 'status-bar error';
+                statusBar.innerHTML = `
+                    <h3>❌ Error</h3>
+                    <p>Failed to search articles: ${error.message}. Make sure the backend server is running.</p>
+                `;
+            } finally {
+                searchBtn.disabled = false;
+                searchBtn.textContent = '🔍 Search';
+            }
+        }
+
+        function displayArticles(articles) {
+            const resultsDiv = document.getElementById('results');
+            
+            resultsDiv.innerHTML = articles.map(article => `
+                <div class="article-card" id="article-${article._id}">
+                    <div class="article-header">
+                        <h2 class="article-title">${escapeHtml(article.title)}</h2>
+                        <div class="article-meta">
+                            <span class="badge">📁 ${article.category || 'other'}</span>
+                            ${article.sentiment ? `<span class="badge">${getSentimentEmoji(article.sentiment)} ${article.sentiment}</span>` : ''}
+                            <span class="badge">👁️ ${article.viewCount || 0} views</span>
+                        </div>
+                    </div>
+                    <div class="article-body">
+                        ${article.summary ? `
+                            <div class="article-summary">${escapeHtml(article.summary)}</div>
+                        ` : ''}
+                        
+                        <div class="video-container" id="video-container-${article._id}">
+                            ${article.videoUrl ? `
+                                <video class="video-player" controls preload="metadata">
+                                    <source src="${API_BASE}${article.videoUrl}" type="video/mp4" />
+                                    Your browser does not support the video tag.
+                                </video>
+                            ` : `
+                                <div class="video-loading">
+                                    <div class="spinner"></div>
+                                    <p>🎬 Generating video...</p>
+                                </div>
+                            `}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function startPolling(articleIds) {
+            const articlesNeedingVideos = articleIds.filter(id => {
+                const container = document.getElementById(`video-container-${id}`);
+                return container && container.querySelector('.video-loading');
+            });
+
+            if (articlesNeedingVideos.length === 0) {
+                return;
+            }
+
+            pollInterval = setInterval(async () => {
+                try {
+                    const response = await fetch(`${API_BASE}/api/news/video-status`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ articleIds })
+                    });
+
+                    if (!response.ok) throw new Error('Status check failed');
+
+                    const { status } = await response.json();
+                    let updatedCount = 0;
+
+                    status.forEach(item => {
+                        if (item.hasVideo) {
+                            const container = document.getElementById(`video-container-${item.articleId}`);
+                            if (container && container.querySelector('.video-loading')) {
+                                container.innerHTML = `
+                                    <video class="video-player" controls preload="metadata">
+                                        <source src="${API_BASE}${item.videoUrl}" type="video/mp4" />
+                                        Your browser does not support the video tag.
+                                    </video>
+                                `;
+                                updatedCount++;
+                            }
+                        }
+                    });
+
+                    // Stop polling if all videos are ready
+                    const stillLoading = status.some(s => !s.hasVideo);
+                    if (!stillLoading) {
+                        clearInterval(pollInterval);
+                        const statusBar = document.getElementById('statusBar');
+                        statusBar.className = 'status-bar success';
+                        statusBar.innerHTML = `
+                            <h3>🎉 All videos are ready!</h3>
+                            <p>You can now watch all the generated videos.</p>
+                        `;
+                    }
+
+                } catch (error) {
+                    console.error('Polling error:', error);
+                }
+            }, 5000); // Poll every 5 seconds
+        }
+
+        function getSentimentEmoji(sentiment) {
+            const emojis = {
+                'positive': '😊',
+                'negative': '😞',
+                'neutral': '😐'
+            };
+            return emojis[sentiment] || '📰';
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Clean up on page unload
+        window.addEventListener('beforeunload', () => {
+            clearInterval(pollInterval);
+        });
+    </script>
+</body>
+</html>
